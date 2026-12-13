@@ -1,9 +1,6 @@
-use std::convert::TryFrom;
-
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let big: u64 = 30;
     let small = u8::try_from(big)?;
-    if let Ok(small) = small {
-        println!("{}", small);
-    }
+    println!("{}", small);
+    Ok(())
 }

@@ -36,19 +36,6 @@
 ## Week 1 — Reading Your First Lines of Rust
 
 
-```
-
-
-
-
-### Lesson 6 — The as cast: how numbers silently change
-
-
-
-### Lesson 7 — Review: cold-read a tiny program
-You'll learn: How to read unfamiliar code as an auditor.
-
-Here is a small program you've never seen. Do not run it yet. Read it carefully. There are three bugs in 20 lines. Can you find them?
 
 ```rust
 struct Pool {
