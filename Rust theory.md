@@ -4,7 +4,6 @@
 
 - [Rust for Solana Auditors — for Total Beginners](#rust-for-solana-auditors--for-total-beginners)
   - [Table of Contents](#table-of-contents)
-  - [Week 1 — Reading Your First Lines of Rust](#week-1--reading-your-first-lines-of-rust)
   - [Week 2 — Functions and Control Flow](#week-2--functions-and-control-flow)
     - [Lesson 8 — Functions: writing your own](#lesson-8--functions-writing-your-own)
     - [Lesson 9 — Control flow: if, else, and match](#lesson-9--control-flow-if-else-and-match)
@@ -33,65 +32,9 @@
     - [Lesson 29 — The auditor's checklist, distilled](#lesson-29--the-auditors-checklist-distilled)
     - [Lesson 30 — Capstone: audit a small program end-to-end](#lesson-30--capstone-audit-a-small-program-end-to-end)
 
-## Week 1 — Reading Your First Lines of Rust
 
 
 
-```rust
-struct Pool {
-    reserve: u64,
-    shares: u64,
-}
-
-impl Pool {
-    fn deposit(&mut self, amount: u64) -> u64 {
-        let shares = amount * self.shares / self.reserve;
-        self.reserve += amount;
-        self.shares += shares;
-        shares
-    }
-
-    fn withdraw(&mut self, shares: u64) -> u64 {
-        let amount = shares * self.reserve / self.shares;
-        self.shares -= shares;
-        self.reserve -= amount;
-        amount
-    }
-}
-
-fn main() {
-    let mut p = Pool { reserve: 0, shares: 0 };
-    p.deposit(100);
-}
-```
-
-Do not read the answer below yet. Spend 5 minutes on it.
-
-Answer:
-
-Bug 1: Division by zero on the first deposit. When p starts as { reserve: 0, shares: 0 } and you call p.deposit(100), the line amount * self.shares / self.reserve computes 100 * 0 / 0. The divisor self.reserve is 0, so this panics. The very first deposit breaks the contract.
-
-Bug 2: Unchecked multiplication. amount * self.shares uses *, which wraps in release mode. If amount is close to u64::MAX, the result wraps to near zero, and the depositor's shares are computed wrong. Same for shares * self.reserve in withdraw.
-
-Bug 3: Subtraction underflow. In withdraw, if amount computed somehow exceeds self.reserve (which it shouldn't in exact math, but floating-point-free math can still underflow), self.reserve -= amount wraps to a huge number in release mode.
-
-Bonus observation: The deposit function returns shares, but withdraw requires shares as input — so the API is asymmetric. That's a design question, not a bug per se, but a good audit flags it.
-
-If you found at least 2 of 3, you're already reading with the right instinct. If you found all 3, you already think like an auditor.
-
-If you found none, that's expected too — this is only Lesson 7. Don't be discouraged. The point of this exercise is to show you what the rest of the course is training your eye to catch.
-
-What just happened
-Notice that you didn't need to know what a "pool" or "shares" meant to find these bugs. You looked at arithmetic and saw +, *, /, - without any checked_ wrappers. That's the auditor's pattern: know the failure classes, then scan for them.
-
-Try it
-Now run the code. cargo run will show you the division-by-zero panic in debug. Then change { reserve: 0, shares: 0 } to { reserve: 1000, shares: 1000 } and run cargo run --release with p.deposit(u64::MAX). Watch what happens to the numbers. That's a real overflow in a real (well, miniature) protocol.
-
-Beginner trap
-It's tempting to think "well, real protocols would never start at zero." They do. Empty pools exist. New vaults exist. The reserve == 0 case must always be handled — check for if self.reserve == 0 { … } or use checked_div and handle None.
-
-Auditor's eye
-The three bugs in this exercise — division by zero, unchecked multiplication, subtraction underflow — are the top three DeFi findings, in roughly that order of frequency. You will find them hundreds of times. They look simple. They are simple. And they steal real money every week.
 
 ## Week 2 — Functions and Control Flow
 ### Lesson 8 — Functions: writing your own
