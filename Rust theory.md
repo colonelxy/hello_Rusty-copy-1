@@ -34,8 +34,6 @@
 
 
 
-
-
 ## Week 2 — Functions and Control Flow
 ### Lesson 8 — Functions: writing your own
 You'll learn: How to define and call functions, and what a "return value" is.
